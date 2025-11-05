@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BBW Retail Analytical Aptitude Quiz</title>
+  <style>
+    :root {
+      --primary: #0B5ED7;
+      --accent: #6C757D;
+      --danger: #DC3545;
+      --success: #198754;
+      --bg: #F8F9FA;
+      --text: #212529;
+      --card: #FFFFFF;
+    }
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid #e6e6e6;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.04);
+    }
+    h1, h2, h3 { margin: 0 0 14px; }
+    .muted { color: #6c757d; }
+    .row { display: flex; gap: 20px; flex-wrap: wrap; }
+    .col { flex: 1; min-width: 260px; }
+    label { display:block; margin: 10px 0 6px; font-weight: 600; }
+    input[type="text"], input[type="number"], textarea, input[type="password"] {
+      width: 100%; padding: 12px; border: 1px solid #ced4da; border-radius: 8px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    button {
+      background: var(--primary); color: #fff; border: none; border-radius: 8px;
+      padding: 10px 14px; cursor: pointer; font-weight: 600;
+    }
+    button.secondary { background: #6C757D; }
+    button.ghost { background: #e9ecef; color: #333; }
+    button.danger { background: var(--danger); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .timer {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 700;
+      padding: 8px 12px; border-radius: 999px; border: 1px solid #ddd;
+      background: #fff;
+    }
+    .timer.red { border-color: var(--danger); color: var(--danger); }
+    .options { display: grid; gap: 12px; margin-top: 14px; }
+    .option {
+      border: 1px solid #e6e6e6; border-radius: 10px; padding: 12px 14px;
+      background: #fff; cursor: pointer; transition: 0.15s ease;
+    }
+    .option:hover { border-color: #b9d1ff; background: #f7faff; }
+    .option.locked { cursor: default; opacity: 0.8; }
+    .option.correct { border-color: var(--success); background: #e9f7ef; }
+    .option.incorrect { border-color: var(--danger); background: #fdecee; }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; margin-top: 16px;
+    }
+    .hidden { display: none; }
+    .progress {
+      height: 8px; background: #e9ecef; border-radius: 999px; overflow: hidden; margin: 12px 0 0;
+    }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg,#0B5ED7,#5cb3ff); }
+    .qr-box {
+      display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block; padding: 6px 12px; background: #eef4ff; color: #0B5ED7; border-radius: 999px; font-weight: 700;
+    }
+    .notice { background: #fff8e6; border: 1px solid #ffe3a3; padding: 10px 12px; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+    .chip { display:inline-block; background:#eef4ff; color:#0B5ED7; padding:2px 8px; border-radius: 999px; font-size:12px; }
+    .admin-toolbar { display:flex; flex-wrap: wrap; gap:10px; margin:10px 0 16px; }
+    .flex { display:flex; gap:10px; align-items:center; flex-wrap: wrap; }
+    .center { text-align:center; }
+    .grid { display:grid; gap:10px; }
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 700px){
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .footer { flex-direction: column; gap: 10px; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Home / Registration -->
+    <div id="screen-home" class="card">
+      <div class="footer" style="margin-bottom:10px;">
+        <h1>BBW Retail Analytical Aptitude Quiz</h1>
+        <div class="flex">
+          <button id="btn-admin" class="ghost">Admin</button>
+        </div>
+      </div>
+      <p class="muted">Think out of the box. One attempt per question. 30 seconds each.</p>
+
+      <div class="row">
+        <div class="col">
+          <label for="name">Name</label>
+          <input id="name" type="text" placeholder="Enter your full name" autocomplete="off"/>
+        </div>
+        <div class="col">
+          <label for="emp">Employee Number</label>
+          <input id="emp" type="text" placeholder="Enter your employee number" autocomplete="off"/>
+        </div>
+      </div>
+
+      <div class="notice" style="margin-top:14px;">
+        - 15 questions, 30 seconds each. <br/>
+        - You cannot change an answer once selected. <br/>
+        - Timer auto-submits if you do not answer in time.
+      </div>
+
+      <div class="qr-box" style="margin-top:18px;">
+        <div>
+          <h3>Scan to start</h3>
+          <p class="muted">Opens this quiz home page on mobile.</p>
+          <span class="pill" id="quiz-url-pill"></span>
+        </div>
+        <canvas id="qrcode" width="190" height="190" style="border:1px solid #eee; border-radius:6px;"></canvas>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px; align-items:center;">
+        <button id="btn-start">Start Quiz</button>
+        <button class="secondary" id="btn-reset">Reset</button>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div id="screen-quiz" class="card hidden">
+      <div class="footer" style="margin-bottom:10px;">
+        <div>
+          <span class="pill">Question <span id="qIndex">1</span>/<span id="qTotal">15</span></span>
+        </div>
+        <div class="timer" id="timerBox">
+          <span>⏱</span> <span id="timeLeft">30</span>s
+        </div>
+      </div>
+      <div class="progress"><div id="progressBar"></div></div>
+
+      <h2 id="questionText" style="margin-top:16px;">Question text</h2>
+      <div id="options" class="options"></div>
+
+      <div class="footer">
+        <div class="muted">One attempt only. Your first selection is final.</div>
+        <button id="btn-next" disabled>Next</button>
+      </div>
+    </div>
+
+    <!-- Results (Participant) -->
+    <div id="screen-result" class="card hidden">
+      <h2>Your Results</h2>
+      <p id="resultMeta" class="muted"></p>
+      <div id="breakdown"></div>
+      <div class="footer">
+        <button id="btn-retake" class="secondary">Back to Home</button>
+        <button id="btn-download">Download Summary</button>
+      </div>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="screen-admin-login" class="card hidden">
+      <h2>Admin Login</h2>
+      <div class="row">
+        <div class="col">
+          <label for="adminPass">Password</label>
+          <input id="adminPass" type="password" placeholder="Enter admin password"/>
+        </div>
+      </div>
+      <div class="footer">
+        <button id="btn-admin-login">Login</button>
+        <button id="btn-admin-cancel" class="secondary">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="screen-admin" class="card hidden">
+      <div class="footer" style="margin-bottom:10px;">
+        <h2>Admin Panel</h2>
+        <div class="flex">
+          <button id="btn-admin-logout" class="ghost">Logout</button>
+        </div>
+      </div>
+
+      <div class="admin-toolbar">
+        <button id="tab-questions" class="ghost">Questions</button>
+        <button id="tab-results" class="ghost">Results</button>
+        <button id="tab-settings" class="ghost">Import/Export</button>
+      </div>
+
+      <!-- Questions Manager -->
+      <div id="admin-questions">
+        <div class="footer">
+          <h3>Question Bank</h3>
+          <div class="flex">
+            <button id="btn-add-question">Add Question</button>
+            <button id="btn-save-bank" class="secondary">Save Changes</button>
+            <button id="btn-reset-bank" class="ghost">Reset to Defaults</button>
+          </div>
+        </div>
+        <p class="muted">Drag to reorder using the handle at left. Set one correct answer per question.</p>
+
+        <div id="questions-list" class="grid"></div>
+      </div>
+
+      <!-- Results Viewer -->
+      <div id="admin-results" class="hidden">
+        <div class="footer">
+          <h3>Quiz Attempts</h3>
+          <div class="flex">
+            <button id="btn-export-results" class="secondary">Export CSV</button>
+            <button id="btn-clear-results" class="danger">Clear All</button>
+          </div>
+        </div>
+        <div id="results-table"></div>
+      </div>
+
+      <!-- Import/Export -->
+      <div id="admin-settings" class="hidden">
+        <h3>Import/Export Question Bank</h3>
+        <div class="grid">
+          <div class="grid-2">
+            <div>
+              <h4>Export</h4>
+              <p class="muted">Download current question bank as JSON.</p>
+              <button id="btn-export-json">Download JSON</button>
+            </div>
+            <div>
+              <h4>Import</h4>
+              <p class="muted">Paste JSON and click Import. This replaces the current bank.</p>
+              <textarea id="import-json" placeholder='[ { "q": "...", "options": ["..."], "answer": 0, "explain": "..." } ]'></textarea>
+              <div class="flex">
+                <button id="btn-import-json">Import</button>
+                <button id="btn-validate-json" class="ghost">Validate</button>
+              </div>
+              <p id="import-status" class="muted"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // CONFIG
+    const ADMIN_PASSWORD = 'SM_114869'; //
+    const LS_KEYS = {
+      QUESTIONS: 'bbw_quiz_questions_v1',
+      RESULTS: 'bbw_quiz_results_v1'
+    };
+
+    // TIMER CONFIG:
+    const QUESTION_TIME = 30;
+    const LOW_TIME_THRESHOLD = 5; // still show red when <=5s
+
+    // Simple QR code via Google Chart API (no external libs)
+    function drawQRCode(canvas, url) {
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const api = 'https://chart.googleapis.com/chart?cht=qr&chs=190x190&chl=' + encodeURIComponent(url);
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      };
+      img.onerror = () => {
+        ctx.fillStyle = '#333';
+        ctx.font = '14px Arial';
+        ctx.fillText('QR failed. URL:', 10, 30);
+        ctx.fillText(url, 10, 60);
+      };
+      img.src = api;
+    }
+
+    // Default question bank
+    const DEFAULT_QUESTIONS = [
+      { q: "Your store’s conversion rate is 22% with 450 daily visitors. If you raise the conversion by 3 percentage points without changing footfall, how many more transactions per day is that?",
+        options: ["10", "14", "13", "9"], answer: 1, explain: "3% of 450 = 13.5 ≈ 14 additional transactions." },
+      { q: "A diffuser bundle is priced at 18 KD with 25% margin. If you apply a 10% discount on price, approximately what margin results (assuming cost unchanged)?",
+        options: ["~12%", "~15%", "~18%", "~22%"], answer: 2, explain: "Original margin 25% => cost=13.5. New price 16.2, margin ≈ 16.7% (~18%)." },
+      { q: "You have 96 units of a seasonal candle. Average daily sell-through is 12 units and expected to remain steady this week. How many days until out of stock?",
+        options: ["6 days", "8 days", "10 days", "12 days"], answer: 1, explain: "96 / 12 = 8 days." },
+      { q: "A gift set has 30% of traffic engaging with it, and 40% of those convert. Overall store conversion is 20%. What % of total traffic buys the gift set?",
+        options: ["8%", "10%", "12%", "6%"], answer: 2, explain: "0.30 × 0.40 = 0.12 = 12% of total traffic." },
+      { q: "Two fragrances A and B are 60% and 40% of sales. A has 15% return rate, B has 5%. What is the blended return rate?",
+        options: ["9%", "10%", "11%", "12%"], answer: 2, explain: "0.6×15% + 0.4×5% = 11%." },
+      { q: "If average basket is 8.5 KD and you target 10% growth via add-ons only, what incremental add-on value per transaction is needed?",
+        options: ["0.65 KD", "0.75 KD", "0.85 KD", "1.00 KD"], answer: 2, explain: "10% of 8.5 = 0.85 KD." },
+      { q: "A 3-for-2 mixes 3 items priced 6, 7, and 12 KD. The free item is the lowest priced. Effective average price per item is:",
+        options: ["5.00 KD", "6.33 KD", "8.33 KD", "7.00 KD"], answer: 1, explain: "Pay 7+12=19 for 3 items => 19/3 ≈ 6.33 KD." },
+      { q: "Footfall rose 20% but staffing stayed flat. Average wait time increased 25%. What’s the simplest operational lever to test first?",
+        options: ["Reduce SKUs", "Add on-call peak coverage", "Raise prices", "Cut cleaning time"], answer: 1, explain: "Add peak coverage addresses throughput quickly." },
+      { q: "You reorder a fast-seller weekly. Lead time is 4 days; average daily sales 10 units; safety stock 1.5 days. Reorder point is:",
+        options: ["55 units", "50 units", "65 units", "35 units"], answer: 0, explain: "ROP = 4×10 + 1.5×10 = 55." },
+      { q: "A collection sells 120 units this week at 9 KD each. Next week price increases 11%, demand drops 8%. Revenue impact vs. this week?",
+        options: ["~+1%", "~+2%", "~-1%", "~-2%"], answer: 1, explain: "1.11 × 0.92 ≈ 1.0212 (~+2%)." },
+      { q: "You have 5 associates. Pair-selling uplift per associate is 0.4 add-ons/hour during peaks (3 hours/day). What’s daily add-ons from pair-selling?",
+        options: ["4", "5", "6", "7"], answer: 2, explain: "0.4 × 3 × 5 = 6 add-ons." },
+      { q: "Shrink was 1.6% last quarter. New process cuts it by 25% relative. What is the new shrink?",
+        options: ["1.2%", "1.0%", "1.4%", "1.6%"], answer: 0, explain: "1.6% × (1 - 0.25) = 1.2%." },
+      { q: "Promo: Buy 2, get 20% off both. Average price 8 KD. What is average price per item during promo?",
+        options: ["6.00 KD", "6.40 KD", "7.20 KD", "6.80 KD"], answer: 1, explain: "20% off 8 KD = 6.4 KD." },
+      { q: "A shelf has 5 facings and sells 25/day. Each extra facing adds 8% compounding. Adding 2 facings predicts daily sales of:",
+        options: ["~29", "~30", "~32", "~35"], answer: 0, explain: "25 × 1.08 × 1.08 ≈ 29.2 (~29)." },
+      { q: "You need to clear 180 units in 9 days. Daily target ramps +10% compounded from base x. Sum equals 180. What is x (approx.)?",
+        options: ["12 units", "14 units", "16 units", "18 units"], answer: 0, explain: "x ≈ 180 / 14.871 ≈ 12.1 units." }
+    ];
+
+    // State
+    let state = {
+      name: "",
+      emp: "",
+      index: 0,
+      answers: [],
+      timeLeft: QUESTION_TIME,
+      locked: false,
+      timerId: null,
+      startTs: null,
+      adminAuthed: false,
+      tab: 'questions'
+    };
+
+    // Persistent Storage
+    function loadQuestions() {
+      const raw = localStorage.getItem(LS_KEYS.QUESTIONS);
+      if (!raw) return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      try {
+        const arr = JSON.parse(raw);
+        return validateQuestions(arr) ? arr : JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+      } catch(e){ return JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)); }
+    }
+    function saveQuestions(questions) {
+      localStorage.setItem(LS_KEYS.QUESTIONS, JSON.stringify(questions));
+    }
+    function resetQuestions() {
+      saveQuestions(DEFAULT_QUESTIONS);
+      QUESTIONS = loadQuestions();
+      qTotalEl.textContent = QUESTIONS.length.toString();
+    }
+
+    function loadResults() {
+      const raw = localStorage.getItem(LS_KEYS.RESULTS);
+      if (!raw) return [];
+      try { return JSON.parse(raw); } catch(e){ return []; }
+    }
+    function saveResults(results) {
+      localStorage.setItem(LS_KEYS.RESULTS, JSON.stringify(results));
+    }
+
+    function validateQuestions(arr) {
+      if (!Array.isArray(arr)) return false;
+      return arr.every(q =>
+        q && typeof q.q === 'string' &&
+        Array.isArray(q.options) && q.options.length >= 2 &&
+        Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length &&
+        (typeof q.explain === 'undefined' || typeof q.explain === 'string')
+      );
+    }
+
+    // Elements
+    const screenHome = document.getElementById('screen-home');
+    const screenQuiz = document.getElementById('screen-quiz');
+    const screenResult = document.getElementById('screen-result');
+    const screenAdminLogin = document.getElementById('screen-admin-login');
+    const screenAdmin = document.getElementById('screen-admin');
+
+    const btnStart = document.getElementById('btn-start');
+    const btnReset = document.getElementById('btn-reset');
+    const btnNext = document.getElementById('btn-next');
+    const btnRetake = document.getElementById('btn-retake');
+    const btnDownload = document.getElementById('btn-download');
+    const nameInput = document.getElementById('name');
+    const empInput = document.getElementById('emp');
+    const qIndexEl = document.getElementById('qIndex');
+    const qTotalEl = document.getElementById('qTotal');
+    const qTextEl = document.getElementById('questionText');
+    const optionsEl = document.getElementById('options');
+    const timeLeftEl = document.getElementById('timeLeft');
+    const timerBox = document.getElementById('timerBox');
+    const progressBar = document.getElementById('progressBar');
+    const breakdownEl = document.getElementById('breakdown');
+    const resultMetaEl = document.getElementById('resultMeta');
+    const qrCanvas = document.getElementById('qrcode');
+    const urlPill = document.getElementById('quiz-url-pill');
+
+    const btnAdmin = document.getElementById('btn-admin');
+    const adminPassInput = document.getElementById('adminPass');
+    const btnAdminLogin = document.getElementById('btn-admin-login');
+    const btnAdminCancel = document.getElementById('btn-admin-cancel');
+    const btnAdminLogout = document.getElementById('btn-admin-logout');
+
+    const tabQuestions = document.getElementById('tab-questions');
+    const tabResults = document.getElementById('tab-results');
+    const tabSettings = document.getElementById('tab-settings');
+    const viewQuestions = document.getElementById('admin-questions');
+    const viewResults = document.getElementById('admin-results');
+    const viewSettings = document.getElementById('admin-settings');
+
+    const btnAddQuestion = document.getElementById('btn-add-question');
+    const btnSaveBank = document.getElementById('btn-save-bank');
+    const btnResetBank = document.getElementById('btn-reset-bank');
+    const questionsList = document.getElementById('questions-list');
+
+    const resultsTable = document.getElementById('results-table');
+    const btnExportResults = document.getElementById('btn-export-results');
+    const btnClearResults = document.getElementById('btn-clear-results');
+
+    const btnExportJSON = document.getElementById('btn-export-json');
+    const btnImportJSON = document.getElementById('btn-import-json');
+    const btnValidateJSON = document.getElementById('btn-validate-json');
+    const importJSONTextarea = document.getElementById('import-json');
+    const importStatus = document.getElementById('import-status');
+
+    // Runtime data
+    let QUESTIONS = loadQuestions();
+    qTotalEl.textContent = QUESTIONS.length.toString();
+
+    // Initialize QR with current URL
+    const quizURL = window.location.href.split('#')[0];
+    urlPill.textContent = quizURL.length > 50 ? quizURL.slice(0,50) + '…' : quizURL;
+    drawQRCode(qrCanvas, quizURL);
+
+    // Navigation helpers
+    function showHome() {
+      clearTimer();
+      state.name = "";
+      state.emp = "";
+      state.index = 0;
+      state.answers = [];
+      state.timeLeft = QUESTION_TIME;
+      state.locked = false;
+      state.timerId = null;
+      state.startTs = null;
+      screenQuiz.classList.add('hidden');
+      screenResult.classList.add('hidden');
+      screenAdminLogin.classList.add('hidden');
+      screenAdmin.classList.add('hidden');
+      screenHome.classList.remove('hidden');
+      window.scrollTo(0,0);
+    }
+    function showQuiz() {
+      screenHome.classList.add('hidden');
+      screenResult.classList.add('hidden');
+      screenAdminLogin.classList.add('hidden');
+      screenAdmin.classList.add('hidden');
+      screenQuiz.classList.remove('hidden');
+      renderQuestion();
+    }
+    function showResult() {
+      screenQuiz.classList.add('hidden');
+      screenResult.classList.remove('hidden');
+      window.scrollTo(0,0);
+    }
+    function showAdminLogin() {
+      screenHome.classList.add('hidden');
+      screenQuiz.classList.add('hidden');
+      screenResult.classList.add('hidden');
+      screenAdmin.classList.add('hidden');
+      screenAdminLogin.classList.remove('hidden');
+      adminPassInput.value = '';
+      adminPassInput.focus();
+    }
+    function showAdmin() {
+      screenHome.classList.add('hidden');
+      screenQuiz.classList.add('hidden');
+      screenResult.classList.add('hidden');
+      screenAdminLogin.classList.add('hidden');
+      screenAdmin.classList.remove('hidden');
+      renderAdminTab();
+    }
+
+    // Quiz flow
+    btnStart.addEventListener('click', () => {
+      const name = nameInput.value.trim();
+      const emp = empInput.value.trim();
+      if (!name || !emp) {
+        alert("Please enter both Name and Employee Number to start.");
+        return;
+      }
+      state.name = name;
+      state.emp = emp;
+      state.index = 0;
+      state.answers = [];
+      state.timeLeft = QUESTION_TIME;
+      showQuiz();
+    });
+
+    btnReset.addEventListener('click', () => {
+      nameInput.value = "";
+      empInput.value = "";
+    });
+
+    btnNext.addEventListener('click', () => {
+      nextQuestion();
+    });
+
+    btnRetake.addEventListener('click', () => {
+      showHome();
+    });
+
+    btnDownload.addEventListener('click', () => {
+      downloadSummary();
+    });
+
+    function renderQuestion() {
+      clearTimer();
+      const i = state.index;
+      const q = QUESTIONS[i];
+      qIndexEl.textContent = (i + 1).toString();
+      qTextEl.textContent = q.q;
+      optionsEl.innerHTML = "";
+      btnNext.disabled = true;
+      state.locked = false;
+      state.timeLeft = QUESTION_TIME;
+      timeLeftEl.textContent = state.timeLeft;
+      timerBox.classList.remove('red');
+      progressBar.style.width = ((i)/QUESTIONS.length)*100 + "%";
+      q.options.forEach((opt, idx) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.textContent = String.fromCharCode(65+idx) + ". " + opt;
+        div.addEventListener('click', () => onSelect(idx));
+        optionsEl.appendChild(div);
+      });
+      state.startTs = Date.now();
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        timeLeftEl.textContent = state.timeLeft;
+        if (state.timeLeft <= LOW_TIME_THRESHOLD) timerBox.classList.add('red');
+        if (state.timeLeft <= 0) {
+          timeLeftEl.textContent = 0;
+          lockAndReveal(null, true);
+        }
+      }, 1000);
+    }
+
+    function onSelect(idx) {
+      if (state.locked) return; // one attempt only
+      lockAndReveal(idx, false);
+    }
+
+    function lockAndReveal(idx, timedOut=false) {
+      state.locked = true;
+      clearTimer();
+      const q = QUESTIONS[state.index];
+      const correct = q.answer;
+      const optionNodes = Array.from(optionsEl.children);
+      optionNodes.forEach((node, i) => {
+        node.classList.add('locked');
+        if (i === correct) node.classList.add('correct');
+        if (idx !== null && i === idx && idx !== correct) node.classList.add('incorrect');
+      });
+      btnNext.disabled = false;
+      const elapsed = Math.max(0, Math.min(QUESTION_TIME, Math.round((Date.now() - state.startTs)/1000)));
+      state.answers.push({
+        qIndex: state.index + 1,
+        chosen: idx,
+        correct: correct,
+        isCorrect: idx === correct,
+        timedOut: timedOut,
+        timeTaken: elapsed
+      });
+    }
+
+    function nextQuestion() {
+      if (state.index < QUESTIONS.length - 1) {
+        state.index += 1;
+        renderQuestion();
+      } else {
+        persistAttempt();
+        showResults();
+      }
+    }
+
+    function showResults() {
+      clearTimer();
+      showResult();
+      const total = QUESTIONS.length;
+      const correctCount = state.answers.filter(a => a.isCorrect).length;
+      const avgTime = (state.answers.reduce((s,a)=>s+a.timeTaken,0)/total).toFixed(1);
+      resultMetaEl.textContent = `${state.name} (Emp: ${state.emp}) • Score: ${correctCount}/${total} • Avg time: ${avgTime}s`;
+      // Breakdown
+      const table = document.createElement('table');
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Q#</th><th>Your Answer</th><th>Correct</th><th>Result</th><th>Time(s)</th><th>Explanation</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+      const tbody = table.querySelector('tbody');
+      state.answers.forEach(a => {
+        const q = QUESTIONS[a.qIndex - 1];
+        const yourAns = (a.chosen === null || a.timedOut) ? "—" : (String.fromCharCode(65 + a.chosen) + ". " + q.options[a.chosen]);
+        const correctAns = String.fromCharCode(65 + q.answer) + ". " + q.options[q.answer];
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${a.qIndex}</td>
+          <td>${yourAns}</td>
+          <td>${correctAns}</td>
+          <td style="color:${a.timedOut?'#DC3545':(a.isCorrect?'#198754':'#DC3545')};">
+            ${a.timedOut ? 'Timed Out' : (a.isCorrect ? 'Correct' : 'Incorrect')}
+          </td>
+          <td>${a.timeTaken}</td>
+          <td>${q.explain || ''}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+      breakdownEl.innerHTML = "";
+      breakdownEl.appendChild(table);
+    }
+
+    function clearTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function downloadSummary() {
+      const total = QUESTIONS.length;
+      const correctCount = state.answers.filter(a => a.isCorrect).length;
+      const lines = [];
+      lines.push(`BBW Retail Analytical Aptitude Quiz Summary`);
+      lines.push(`Name: ${state.name}`);
+      lines.push(`Employee Number: ${state.emp}`);
+      lines.push(`Score: ${correctCount}/${total}`);
+      lines.push(``);
+      lines.push(`Breakdown:`);
+      state.answers.forEach(a => {
+        const q = QUESTIONS[a.qIndex - 1];
+        const yourAns = (a.chosen === null || a.timedOut) ? "—" : (String.fromCharCode(65 + a.chosen) + ". " + q.options[a.chosen]);
+        const correctAns = String.fromCharCode(65 + q.answer) + ". " + q.options[q.answer];
+        lines.push(`Q${a.qIndex}: ${q.q}`);
+        lines.push(`  Your: ${yourAns}`);
+        lines.push(`  Correct: ${correctAns}`);
+        lines.push(`  Result: ${a.timedOut ? 'Timed Out' : (a.isCorrect ? 'Correct' : 'Incorrect')} • Time: ${a.timeTaken}s`);
+        if (q.explain) lines.push(`  Note: ${q.explain}`);
+        lines.push(``);
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BBW_Quiz_${state.name.replace(/\s+/g,'_')}_${state.emp}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      URL.revokeObjectURL(url);
+      a.remove();
+    }
+
+    // Persist attempt to localStorage
+    function persistAttempt() {
+      const total = QUESTIONS.length;
+      const correctCount = state.answers.filter(a => a.isCorrect).length;
+      const avgTime = Number((state.answers.reduce((s,a)=>s+a.timeTaken,0)/total).toFixed(2));
+      const results = loadResults();
+      results.push({
+        ts: new Date().toISOString(),
+        name: state.name,
+        emp: state.emp,
+        total,
+        correct: correctCount,
+        avgTime,
+        answers: state.answers.map(a => ({
+          qIndex: a.qIndex,
+          chosen: a.chosen,
+          correct: a.correct,
+          isCorrect: a.isCorrect,
+          timedOut: a.timedOut,
+          timeTaken: a.timeTaken
+        }))
+      });
+      saveResults(results);
+    }
+
+    // Admin access
+    btnAdmin.addEventListener('click', showAdminLogin);
+    btnAdminCancel.addEventListener('click', showHome);
+    btnAdminLogin.addEventListener('click', () => {
+      if (adminPassInput.value === ADMIN_PASSWORD) {
+        state.adminAuthed = true;
+        showAdmin();
+      } else {
+        alert('Incorrect password.');
+      }
+    });
+    btnAdminLogout.addEventListener('click', () => {
+      state.adminAuthed = false;
+      showHome();
+    });
+
+    // Admin tabs
+    tabQuestions.addEventListener('click', () => { state.tab = 'questions'; renderAdminTab(); });
+    tabResults.addEventListener('click', () => { state.tab = 'results'; renderAdminTab(); });
+    tabSettings.addEventListener('click', () => { state.tab = 'settings'; renderAdminTab(); });
+
+    function renderAdminTab() {
+      tabQuestions.classList.remove('selected');
+      tabResults.classList.remove('selected');
+      tabSettings.classList.remove('selected');
+      viewQuestions.classList.add('hidden');
+      viewResults.classList.add('hidden');
+      viewSettings.classList.add('hidden');
+      if (state.tab === 'questions') {
+        viewQuestions.classList.remove('hidden');
+        tabQuestions.classList.add('selected');
+        renderQuestionBank();
+      } else if (state.tab === 'results') {
+        viewResults.classList.remove('hidden');
+        tabResults.classList.add('selected');
+        renderResultsTable();
+      } else {
+        viewSettings.classList.remove('hidden');
+        tabSettings.classList.add('selected');
+      }
+    }
+
+    // Question Bank UI (simplified editor)
+    function renderQuestionBank() {
+      qTotalEl.textContent = QUESTIONS.length.toString();
+      const list = document.getElementById('questions-list');
+      list.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.padding = '12px';
+        card.style.marginBottom = '12px';
+
+        const header = document.createElement('div');
+        header.style.display = 'flex';
+        header.style.justifyContent = 'space-between';
+        header.style.alignItems = 'center';
+
+        const title = document.createElement('div');
+        title.innerHTML*
